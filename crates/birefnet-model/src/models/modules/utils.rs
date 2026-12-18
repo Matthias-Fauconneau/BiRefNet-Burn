@@ -5,7 +5,7 @@ use burn::{
     prelude::*,
     tensor::{
         module::interpolate,
-        ops::{InterpolateMode, InterpolateOptions},
+        ops::{CoordinateTransformMode, InterpolateMode, InterpolateOptions},
     },
 };
 
@@ -137,7 +137,9 @@ pub fn intelligent_interpolate(
     strategy: InterpolationStrategy,
 ) -> Tensor<4> {
     let interpolate_mode = match strategy {
-        InterpolationStrategy::Bilinear => InterpolateMode::Bilinear,
+        InterpolationStrategy::Bilinear => InterpolateMode::Bilinear {
+            coordinate_transform: CoordinateTransformMode::HalfPixel,
+        },
         InterpolationStrategy::Nearest => InterpolateMode::Nearest,
     };
 

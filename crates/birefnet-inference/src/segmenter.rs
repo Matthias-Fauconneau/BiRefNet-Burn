@@ -17,7 +17,11 @@ use birefnet_util::{
 };
 use burn::{
     module::Module,
-    tensor::{Device, Tensor, activation::sigmoid, ops::InterpolateMode},
+    tensor::{
+        Device, Tensor,
+        activation::sigmoid,
+        ops::{CoordinateTransformMode, InterpolateMode},
+    },
 };
 use image::{DynamicImage, GrayImage, ImageFormat};
 
@@ -214,10 +218,14 @@ impl Segmenter {
 
         let [in_h, in_w] = self.config.input_size();
         let normalized = apply_imagenet_normalization(image.clone())?;
-        let model_input = resize_tensor(normalized, in_h, in_w, InterpolateMode::Bicubic);
+        let bicubic = InterpolateMode::Bicubic {
+            coordinate_transform: CoordinateTransformMode::HalfPixel,
+            a: -0.75,
+        };
+        let model_input = resize_tensor(normalized, in_h, in_w, bicubic);
 
         let prob = sigmoid(self.model.forward(model_input)?);
-        let restored = resize_tensor(prob, orig_h, orig_w, InterpolateMode::Bicubic);
+        let restored = resize_tensor(prob, orig_h, orig_w, bicubic);
         let mask = postprocess_mask(restored, &self.config.postprocess)?;
 
         let foreground = self

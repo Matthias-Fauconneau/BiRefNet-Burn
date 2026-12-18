@@ -12,7 +12,7 @@ use burn::{
     prelude::*,
     tensor::{
         module::interpolate,
-        ops::{InterpolateMode, InterpolateOptions},
+        ops::{CoordinateTransformMode, InterpolateMode, InterpolateOptions},
     },
 };
 
@@ -256,7 +256,11 @@ impl SwinTransformer {
             Some(abs_pos) => {
                 let interpolated = interpolate(
                     abs_pos.val(),
-                    InterpolateOptions::new(InterpolateMode::Bicubic).with_output_size([wh, ww]),
+                    InterpolateOptions::new(InterpolateMode::Bicubic {
+                        coordinate_transform: CoordinateTransformMode::HalfPixel,
+                        a: -0.75,
+                    })
+                    .with_output_size([wh, ww]),
                 );
                 x + interpolated
             }
