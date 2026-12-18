@@ -65,7 +65,7 @@ unused_result_ok = "warn"
 
 [workspace.dependencies]
 # Workspace crates
-birefnet = { path = "crates/birefnet", version = "0.1.0" }
+birefnet = { path = "crates/birefnet", version = "0.1.0", default-features = false }
 birefnet-backbones = { path = "crates/birefnet-backbones", version = "0.1.0" }
 birefnet-extra-ops = { path = "crates/birefnet-extra-ops", version = "0.1.0" }
 birefnet-inference = { path = "crates/birefnet-inference", version = "0.1.0" }
